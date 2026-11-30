@@ -1,0 +1,28 @@
+# Subfluxo: garante que os cards de produtos foram desenhados na home.
+# Defeito intermitente observado na 5.0.3 (Android): GET /applications retorna 200 mas a lista
+# fica em branco. Neste caso registra evidencia e reabre o app (sessao mantida) uma vez.
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+---
+- extendedWaitUntil:
+    visible:
+      id: ${output.sel.homeCardNome}
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: ${output.sel.homeCardNome}
+    commands:
+      - takeScreenshot: evidencias/DEFEITO_home_sem_cards
+      - launchApp:
+          appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+          stopApp: true
+          clearState: false
+      - extendedWaitUntil:
+          visible:
+            id: ${output.sel.homeSaudacao}
+          timeout: 60000
+- extendedWaitUntil:
+    visible:
+      id: ${output.sel.homeCardNome}
+    timeout: 45000

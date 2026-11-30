@@ -1,0 +1,51 @@
+# Cenario 04 - Carregamento
+# Valida o indicador de carregamento do botao (cpi_nav_button) e espera inteligente ate a home.
+# Valida:
+# - Um único clique em Próximo
+# - Indicador de carregamento visível no botão (cpi_nav_button)
+# - Espera inteligente até a home, sem sleep fixo
+# - Indicador some após a autenticação
+# Gherkin:
+#   Funcionalidade: Login no NavPro
+#   Cenário: Indicador de carregamento durante a autenticação
+#     Dado que o usuário está na tela de login
+#     E informou CPF e senha válidos
+#     Quando toca uma única vez em "Próximo"
+#     Então o indicador de carregamento é exibido no botão
+#     E a home é exibida após a autenticação, sem espera fixa
+#     E o indicador de carregamento não é mais exibido
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+name: "04 - Carregamento no login"
+tags:
+  - android
+  - ios
+  - login
+  - carregamento
+---
+- runFlow: subflows/abrir_tela_login.yaml
+- tapOn:
+    id: ${output.sel.loginCpf}
+- inputText:
+    text: ${MAESTRO_USERNAME}
+    label: "Digitar usuario (CPF)"
+- tapOn:
+    id: ${output.sel.loginSenha}
+- inputText:
+    text: ${MAESTRO_PASSWORD}
+    label: "Digitar senha (oculta)"
+- hideKeyboard
+- tapOn:
+    id: ${output.sel.loginBotao}
+    label: "Acionar botao Proximo (uma unica vez)"
+# Indicador de carregamento aparece dentro do botao
+- assertVisible:
+    id: ${output.sel.loginLoading}
+- takeScreenshot: evidencias/04_carregamento_01_spinner
+# Espera inteligente: sem sleep fixo, aguarda a home
+- extendedWaitUntil:
+    visible:
+      id: ${output.sel.homeSaudacao}
+    timeout: 90000
+- assertNotVisible:
+    id: ${output.sel.loginLoading}
+- takeScreenshot: evidencias/04_carregamento_02_home

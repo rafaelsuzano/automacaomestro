@@ -1,0 +1,45 @@
+# Cenario: a partir da home, acessar o card "Exames agora é Painel Médico"
+# Valida:
+# - Login e cards da home carregados
+# - Toque no card "Exames agora é Painel Médico"
+# - App sai da home para o produto
+# - Voltar retorna à home
+# Gherkin:
+#   Funcionalidade: Navegação na home
+#   Cenário: Acessar o produto "Exames agora é Painel Médico"
+#     Dado que o usuário está autenticado
+#     E os cards de produtos foram carregados na home
+#     Quando toca no card "Exames agora é Painel Médico"
+#     Então o app sai da home e abre o produto
+#     Quando o usuário volta
+#     Então a home é exibida novamente
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+name: "06 - Home - Exames agora e Painel Medico"
+tags:
+  - android
+  - ios
+  - home
+  - navegacao
+---
+- runFlow: subflows/fazer_login.yaml
+- takeScreenshot: evidencias/06_painel_medico_01_home
+- scrollUntilVisible:
+    element:
+      text: ${output.sel.cardPainelMedico}
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    text: ${output.sel.cardPainelMedico}
+    label: "Abrir card Exames / Painel Médico"
+# Saiu da home para o produto
+- extendedWaitUntil:
+    notVisible: ${output.sel.homeSubtitulo}
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: evidencias/06_painel_medico_02_produto
+- runFlow: subflows/voltar.yaml
+- extendedWaitUntil:
+    visible: ${output.sel.homeSubtitulo}
+    timeout: 20000
+- takeScreenshot: evidencias/06_painel_medico_03_volta_home

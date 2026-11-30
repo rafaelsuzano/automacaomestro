@@ -1,0 +1,36 @@
+# Subfluxo: carrega os seletores da plataforma, abre o app com estado limpo
+# e navega pelo onboarding ate a tela de login. Funciona em Android e iOS.
+# Seletores Android obtidos por inspecao (uiautomator dump) do NavPro 5.0.3 hml.
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+---
+- runFlow: carregar_seletores.yaml
+- launchApp:
+    appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible:
+      id: ${output.sel.onboardingTitulo}
+    timeout: 30000
+- repeat:
+    while:
+      notVisible:
+        id: ${output.sel.onboardingFinalizar}
+    times: 5
+    commands:
+      - swipe:
+          direction: LEFT
+      - waitForAnimationToEnd:
+          timeout: 2000
+- tapOn:
+    id: ${output.sel.onboardingFinalizar}
+- extendedWaitUntil:
+    visible:
+      id: ${output.sel.loginCpf}
+    timeout: 15000
+- assertVisible: ${output.sel.loginTitulo}
+- assertVisible:
+    id: ${output.sel.loginSenha}
+- assertVisible:
+    id: ${output.sel.loginBotao}
+    enabled: false

@@ -1,0 +1,57 @@
+# Cenario 03 - Campos obrigatorios
+# Valida:
+# - Campos vazios: botão Próximo desabilitado
+# - Sem usuário: botão desabilitado
+# - Sem senha: botão desabilitado
+# Gherkin:
+#   Funcionalidade: Login no NavPro
+#   Cenário: Campos obrigatórios no login
+#     Dado que o usuário está na tela de login
+#     Quando os campos CPF e senha estão vazios
+#     Então o botão "Próximo" fica desabilitado
+#     Quando o usuário informa apenas a senha
+#     Então o botão "Próximo" continua desabilitado
+#     Quando o usuário apaga a senha e informa apenas o CPF
+#     Então o botão "Próximo" continua desabilitado
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+name: "03 - Campos obrigatorios"
+tags:
+  - android
+  - ios
+  - login
+  - negativo
+---
+- runFlow: subflows/abrir_tela_login.yaml
+
+# 3.1 - Ambos vazios: botao desabilitado
+- assertVisible:
+    id: ${output.sel.loginBotao}
+    enabled: false
+- takeScreenshot: evidencias/03_obrigatorios_01_vazios
+
+# 3.2 - Sem usuario (apenas senha)
+- tapOn:
+    id: ${output.sel.loginSenha}
+- inputText:
+    text: "SenhaQualquer#1"
+    label: "Digitar senha ficticia"
+- hideKeyboard
+- takeScreenshot: evidencias/03_obrigatorios_02_sem_usuario
+- assertVisible:
+    id: ${output.sel.loginBotao}
+    enabled: false
+- tapOn:
+    id: ${output.sel.loginSenha}
+- eraseText: 30
+
+# 3.3 - Sem senha (apenas usuario)
+- tapOn:
+    id: ${output.sel.loginCpf}
+- inputText:
+    text: ${MAESTRO_USERNAME}
+    label: "Digitar usuario (CPF)"
+- hideKeyboard
+- takeScreenshot: evidencias/03_obrigatorios_03_sem_senha
+- assertVisible:
+    id: ${output.sel.loginBotao}
+    enabled: false

@@ -1,0 +1,45 @@
+# Cenario: a partir da home, acessar o card "Hospitais"
+# Valida:
+# - Login e cards da home carregados
+# - Toque no card "Hospitais"
+# - App sai da home para o produto
+# - Voltar retorna à home
+# Gherkin:
+#   Funcionalidade: Navegação na home
+#   Cenário: Acessar o produto "Hospitais"
+#     Dado que o usuário está autenticado
+#     E os cards de produtos foram carregados na home
+#     Quando toca no card "Hospitais"
+#     Então o app sai da home e abre o produto
+#     Quando o usuário volta
+#     Então a home é exibida novamente
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+name: "05 - Home - Hospitais"
+tags:
+  - android
+  - ios
+  - home
+  - navegacao
+---
+- runFlow: subflows/fazer_login.yaml
+- takeScreenshot: evidencias/05_hospitais_01_home
+- scrollUntilVisible:
+    element:
+      text: ${output.sel.cardHospitais}
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    text: ${output.sel.cardHospitais}
+    label: "Abrir card Hospitais"
+# Saiu da home para o produto
+- extendedWaitUntil:
+    notVisible: ${output.sel.homeSubtitulo}
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 15000
+- takeScreenshot: evidencias/05_hospitais_02_produto
+- runFlow: subflows/voltar.yaml
+- extendedWaitUntil:
+    visible: ${output.sel.homeSubtitulo}
+    timeout: 20000
+- takeScreenshot: evidencias/05_hospitais_03_volta_home

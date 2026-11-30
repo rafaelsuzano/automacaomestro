@@ -1,0 +1,4 @@
+[
+  {"descricao": "CPF no campo de login", "padrao": "login_0[23]|invalido|sem_senha|carregamento_01", "label": "CPF mascarado", "regioes": [[42, 679, 1038, 824]], "plataforma": "android"},
+  {"descricao": "CRM na lista de pacientes", "padrao": "painel_medico_02", "label": "CRM mascarado", "regioes": [[36, 455, 470, 545]], "plataforma": "android"}
+]

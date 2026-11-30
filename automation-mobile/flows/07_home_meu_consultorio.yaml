@@ -1,0 +1,59 @@
+# Cenario: a partir da home, acessar o card "Meu Consultório"
+# Valida:
+# - Login e cards da home carregados
+# - Toque no card "Meu Consultório"
+# - App sai da home para o produto
+# - Voltar retorna à home
+# - Se o card nao existir para o usuario, o cenario fica N/A (nao aplicavel)
+# Gherkin:
+#   Funcionalidade: Navegação na home
+#   Cenário: Acessar o produto "Meu Consultório"
+#     Dado que o usuário está autenticado
+#     E os cards de produtos foram carregados na home
+#     Quando toca no card "Meu Consultório"
+#     Então o app sai da home e abre o produto
+#     Quando o usuário volta
+#     Então a home é exibida novamente
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+name: "07 - Home - Meu Consultorio"
+tags:
+  - android
+  - ios
+  - home
+  - navegacao
+---
+- runFlow: subflows/fazer_login.yaml
+- takeScreenshot: evidencias/07_meu_consultorio_01_home
+# Procura o card; se o usuario nao tiver o produto, o cenario fica N/A (nao aplicavel)
+- scrollUntilVisible:
+    element:
+      text: ${output.sel.cardMeuConsultorio}
+    direction: DOWN
+    timeout: 10000
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        text: ${output.sel.cardMeuConsultorio}
+    commands:
+      - takeScreenshot: evidencias/NAO_APLICAVEL_card_Meu_Consultorio_nao_disponivel_para_o_usuario
+- runFlow:
+    when:
+      visible:
+        text: ${output.sel.cardMeuConsultorio}
+    commands:
+      - tapOn:
+          text: ${output.sel.cardMeuConsultorio}
+          label: "Abrir card Meu Consultório"
+      # Saiu da home para o produto
+      - extendedWaitUntil:
+          notVisible: ${output.sel.homeSubtitulo}
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 15000
+      - takeScreenshot: evidencias/07_meu_consultorio_02_produto
+      - runFlow: subflows/voltar.yaml
+      - extendedWaitUntil:
+          visible: ${output.sel.homeSubtitulo}
+          timeout: 20000
+      - takeScreenshot: evidencias/07_meu_consultorio_03_volta_home

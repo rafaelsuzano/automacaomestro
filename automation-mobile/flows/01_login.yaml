@@ -1,0 +1,66 @@
+# Cenario 01 - Login realizado com sucesso
+# Credenciais via variaveis de ambiente MAESTRO_USERNAME / MAESTRO_PASSWORD (nunca no codigo).
+# Valida:
+# - App aberto com estado limpo e onboarding concluído
+# - CPF e senha preenchidos via variáveis de ambiente
+# - Botão Próximo habilitado e acionado
+# - Home carregada (saudação, "Escolha por onde deseja navegar" e barra inferior)
+# - Tela de login não está mais visível
+# Gherkin:
+#   Funcionalidade: Login no NavPro
+#   Cenário: Login realizado com sucesso
+#     Dado que o aplicativo NavPro foi aberto com estado limpo
+#     E o onboarding foi concluído até a tela "Faça seu login"
+#     Quando o usuário informa o CPF de homologação
+#     E informa a senha válida
+#     Então o botão "Próximo" fica habilitado
+#     Quando o usuário toca em "Próximo"
+#     Então a home é exibida com a saudação ao usuário
+#     E a mensagem "Escolha por onde deseja navegar" é exibida
+#     E a barra de navegação inferior é exibida
+#     E a tela de login não é mais exibida
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+name: "01 - Login com sucesso"
+tags:
+  - android
+  - ios
+  - login
+  - smoke
+---
+- runFlow: subflows/abrir_tela_login.yaml
+- takeScreenshot: evidencias/01_login_01_tela_login
+
+- tapOn:
+    id: ${output.sel.loginCpf}
+- inputText:
+    text: ${MAESTRO_USERNAME}
+    label: "Digitar usuario (CPF)"
+- tapOn:
+    id: ${output.sel.loginSenha}
+- inputText:
+    text: ${MAESTRO_PASSWORD}
+    label: "Digitar senha (oculta)"
+- hideKeyboard
+- assertVisible:
+    id: ${output.sel.loginBotao}
+    enabled: true
+- takeScreenshot: evidencias/01_login_02_campos_preenchidos
+
+- tapOn:
+    id: ${output.sel.loginBotao}
+    label: "Acionar botao Proximo"
+- takeScreenshot: evidencias/01_login_03_apos_clique
+
+# Espera inteligente: aguarda a home (sem sleep fixo)
+- extendedWaitUntil:
+    visible:
+      id: ${output.sel.homeSaudacao}
+    timeout: 90000
+- assertVisible: ${output.sel.homeSubtitulo}
+- assertVisible:
+    id: ${output.sel.homeBarraInferior}
+- assertNotVisible:
+    id: ${output.sel.loginBotao}
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: evidencias/01_login_04_home

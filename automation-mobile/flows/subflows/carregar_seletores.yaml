@@ -1,0 +1,14 @@
+# Subfluxo: carrega os seletores da plataforma em execucao (Android ou iOS)
+# em ${output.sel.*}. Deve ser o primeiro passo de todo cenario.
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+---
+- runScript:
+    file: ../seletores/android.js
+    when:
+      platform: Android
+- runScript:
+    file: ../seletores/ios.js
+    when:
+      platform: iOS
+# Falha explicita se a plataforma ainda tiver seletores nao inspecionados
+- assertTrue: ${output.sel.pronto}

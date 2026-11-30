@@ -1,0 +1,24 @@
+# Subfluxo: login completo ate a home com cards carregados (credenciais via ambiente)
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+---
+- runFlow: abrir_tela_login.yaml
+- tapOn:
+    id: ${output.sel.loginCpf}
+- inputText:
+    text: ${MAESTRO_USERNAME}
+    label: "Digitar usuario (CPF)"
+- tapOn:
+    id: ${output.sel.loginSenha}
+- inputText:
+    text: ${MAESTRO_PASSWORD}
+    label: "Digitar senha (oculta)"
+- hideKeyboard
+- tapOn:
+    id: ${output.sel.loginBotao}
+    label: "Acionar botao Proximo"
+# Backend hml chega a levar >45s para responder ao login
+- extendedWaitUntil:
+    visible:
+      id: ${output.sel.homeSaudacao}
+    timeout: 90000
+- runFlow: garantir_cards_home.yaml

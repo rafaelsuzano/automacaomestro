@@ -1,0 +1,15 @@
+# Subfluxo: voltar uma tela (Android: tecla do sistema; iOS: botao voltar do app)
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: ${output.sel.voltar}
+          label: "Tocar no botao voltar (iOS)"

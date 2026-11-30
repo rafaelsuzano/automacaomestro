@@ -1,0 +1,50 @@
+# Cenario 02 - Credenciais invalidas
+# Usa o usuario de homologacao com uma senha sabidamente invalida (nao usa dados de pacientes).
+# Valida:
+# - Usuário de homologação com senha propositalmente errada
+# - Mensagem "Dados de acesso incorretos" exibida
+# - Usuário permanece na tela de login
+# - Home não é exibida
+# Gherkin:
+#   Funcionalidade: Login no NavPro
+#   Cenário: Login com credenciais inválidas
+#     Dado que o usuário está na tela de login
+#     Quando informa o CPF de homologação
+#     E informa uma senha inválida
+#     E toca em "Próximo"
+#     Então a mensagem "Dados de acesso incorretos" é exibida
+#     E o usuário permanece na tela de login
+#     E a home não é exibida
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+name: "02 - Login com credenciais invalidas"
+tags:
+  - android
+  - ios
+  - login
+  - negativo
+---
+- runFlow: subflows/abrir_tela_login.yaml
+- tapOn:
+    id: ${output.sel.loginCpf}
+- inputText:
+    text: ${MAESTRO_USERNAME}
+    label: "Digitar usuario (CPF)"
+- tapOn:
+    id: ${output.sel.loginSenha}
+- inputText:
+    text: "SenhaInvalida#2026"
+    label: "Digitar senha invalida"
+- hideKeyboard
+- tapOn:
+    id: ${output.sel.loginBotao}
+- extendedWaitUntil:
+    visible: ${output.sel.loginErroCredenciais}
+    timeout: 30000
+- takeScreenshot: evidencias/02_invalido_01_resposta
+# Usuario permanece na tela de login
+- assertVisible:
+    id: ${output.sel.loginBotao}
+- assertVisible:
+    id: ${output.sel.loginCpf}
+- assertNotVisible:
+    id: ${output.sel.homeSaudacao}

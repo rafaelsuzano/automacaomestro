@@ -1,0 +1,21 @@
+# Saídas de execução
+reports/
+logs/
+evidencias/*
+!evidencias/.gitkeep
+# Credenciais locais
+.env
+*.env
+config/.env*
+!config/.env.example
+# Binários
+*.apk
+
+# iOS: configuracao local e builds
+config/ios.env.local
+*.ipa
+*.app/
+.bak_pre_ios/
+
+# Backups locais
+.bak_*/

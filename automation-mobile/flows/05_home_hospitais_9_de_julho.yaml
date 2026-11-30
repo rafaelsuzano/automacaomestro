@@ -1,0 +1,86 @@
+# Cenario 05.1 - a partir do card "Hospitais", localizar e acessar o Hospital 9 de Julho
+# Valida:
+# - Login e cards da home carregados
+# - Lista "Escolha qual hospital você deseja acessar" exibida com o botão Acessar desabilitado
+# - Hospital 9 de Julho localizado na lista (texto exato, não o "Centro Médico Hospital 9 de Julho")
+# - Ao selecionar o hospital, o botão Acessar é habilitado
+# - Ao acessar, o app sai da lista de hospitais
+# - Se o hospital nao estiver liberado para o usuario, o cenario fica N/A (nao aplicavel)
+# Gherkin:
+#   Funcionalidade: Navegação na home
+#   Cenário: Buscar e acessar o Hospital 9 de Julho
+#     Dado que o usuário está autenticado
+#     E os cards de produtos foram carregados na home
+#     Quando toca no card "Hospitais"
+#     Então a lista "Escolha qual hospital você deseja acessar" é exibida
+#     E o botão "Acessar" está desabilitado
+#     Quando o usuário localiza o "Hospital 9 de Julho" na lista
+#     E seleciona o "Hospital 9 de Julho"
+#     Então o botão "Acessar" fica habilitado
+#     Quando o usuário toca em "Acessar"
+#     Então o app sai da lista de hospitais e abre o Hospital 9 de Julho
+appId: ${MAESTRO_APP_ID || 'br.com.dasa.hospitais.patientmonitor'}
+name: "05.1 - Home - Hospitais - Hospital 9 de Julho"
+tags:
+  - android
+  - ios
+  - home
+  - hospitais
+---
+- runFlow: subflows/fazer_login.yaml
+- scrollUntilVisible:
+    element:
+      text: ${output.sel.cardHospitais}
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    text: ${output.sel.cardHospitais}
+    label: "Abrir card Hospitais"
+
+# Lista de hospitais
+- extendedWaitUntil:
+    visible: ${output.sel.hospitaisTitulo}
+    timeout: 30000
+- assertVisible:
+    text: ${output.sel.hospitaisAcessar}
+    enabled: false
+- takeScreenshot: evidencias/05_1_hospital_9_julho_01_lista
+
+# Busca na lista: texto exato (Maestro compara o texto inteiro).
+# Se o hospital nao estiver liberado para o usuario, o cenario fica N/A (nao aplicavel).
+- scrollUntilVisible:
+    element:
+      text: ${output.sel.hospital9DeJulho}
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        text: ${output.sel.hospital9DeJulho}
+    commands:
+      - takeScreenshot: evidencias/NAO_APLICAVEL_Hospital_9_de_Julho_nao_liberado_para_o_usuario
+- runFlow:
+    when:
+      visible:
+        text: ${output.sel.hospital9DeJulho}
+    commands:
+      - tapOn:
+          text: ${output.sel.hospital9DeJulho}
+          label: "Selecionar Hospital 9 de Julho"
+      - assertVisible:
+          text: ${output.sel.hospitaisAcessar}
+          enabled: true
+      - takeScreenshot: evidencias/05_1_hospital_9_julho_02_selecionado
+      # Acessar
+      - tapOn:
+          text: ${output.sel.hospitaisAcessar}
+          label: "Acessar Hospital 9 de Julho"
+      - extendedWaitUntil:
+          notVisible: ${output.sel.hospitaisTitulo}
+          timeout: 60000
+      - waitForAnimationToEnd:
+          timeout: 15000
+      # PENDENTE: a tela aberta depois de "Acessar" ainda nao foi inspecionada.
+      - takeScreenshot: evidencias/05_1_hospital_9_julho_03_acessado
